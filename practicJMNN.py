@@ -1,13 +1,12 @@
 import flet as ft
 
-
 def main(page: ft.Page):
     page.title = "Registro de Eventos"
     page.bgcolor = ft.Colors.GREY_100
+    page.padding = 20
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
-    page.vertical_alignment = ft.MainAxisAlignment.CENTER
+    page.scroll = ft.ScrollMode.AUTO  
 
-    # ---------- TÍTULO ----------
     titulo = ft.Text(
         "Formulario de Registro de Evento",
         size=26,
@@ -23,16 +22,15 @@ def main(page: ft.Page):
         text_align=ft.TextAlign.CENTER
     )
 
-    # ---------- CAMPOS ----------
     nombre_evento = ft.TextField(
         label="Nombre del evento",
         hint_text="Ej: Congreso Empresarial 2026",
-        width=450
+        width=420
     )
 
     tipo_evento = ft.Dropdown(
         label="Tipo de evento",
-        width=450,
+        width=420,
         options=[
             ft.dropdown.Option("Conferencia"),
             ft.dropdown.Option("Taller"),
@@ -49,7 +47,7 @@ def main(page: ft.Page):
                 ft.Radio(value="Virtual", label="Virtual"),
             ],
             alignment=ft.MainAxisAlignment.CENTER
-        ),
+        )
     )
 
     requiere_inscripcion = ft.Checkbox(
@@ -63,43 +61,19 @@ def main(page: ft.Page):
         divisions=7,
         label="{value} horas",
         value=1,
-        width=450
+        width=420
     )
 
-    # ---------- FECHA ----------
-    fecha_texto = ft.Text("Fecha no seleccionada", color=ft.Colors.GREY_700)
-
-    def on_date_change(e):
-        if e.control.value:
-            fecha_texto.value = f"Fecha: {e.control.value.strftime('%d/%m/%Y')}"
-            page.update()
-
-    date_picker = ft.DatePicker(on_change=on_date_change)
-    page.overlay.append(date_picker)
-
-    def abrir_fecha(e):
-        date_picker.open = True
-        page.update()
-
-    boton_fecha = ft.ElevatedButton(
-        "Seleccionar fecha",
-        on_click=abrir_fecha,
-        style=ft.ButtonStyle(
-            bgcolor=ft.Colors.PINK_100,
-            color=ft.Colors.GREY_900
-        )
-    )
-
-    # ---------- RESUMEN ----------
     resumen = ft.Text(
-        "",
+        value="",
         size=15,
         weight=ft.FontWeight.W_500,
+        color=ft.Colors.GREY_800,
         text_align=ft.TextAlign.CENTER
     )
 
     def mostrar_resumen(e):
-        if not nombre_evento.value:
+        if nombre_evento.value.strip() == "":
             resumen.value = "Debe ingresar un nombre de evento."
             resumen.color = ft.Colors.RED_400
         else:
@@ -108,8 +82,7 @@ def main(page: ft.Page):
                 f"Tipo: {tipo_evento.value}\n"
                 f"Modalidad: {modalidad.value}\n"
                 f"Inscripción previa: {'Sí' if requiere_inscripcion.value else 'No'}\n"
-                f"Duración: {int(duracion.value)} horas\n"
-                f"{fecha_texto.value}"
+                f"Duración: {int(duracion.value)} horas"
             )
             resumen.color = ft.Colors.GREY_800
 
@@ -118,15 +91,10 @@ def main(page: ft.Page):
     boton_resumen = ft.ElevatedButton(
         "Mostrar resumen",
         on_click=mostrar_resumen,
-        width=220,
-        style=ft.ButtonStyle(
-            bgcolor=ft.Colors.PINK_200,
-            color=ft.Colors.BLACK,
-            shape=ft.RoundedRectangleBorder(radius=8)
-        )
+        bgcolor=ft.Colors.PINK_200,
+        color=ft.Colors.GREY_900
     )
 
-    # ---------- TARJETA CONTENEDORA ----------
     tarjeta = ft.Container(
         content=ft.Column(
             [
@@ -140,10 +108,6 @@ def main(page: ft.Page):
                 requiere_inscripcion,
                 ft.Text("Duración estimada (horas):", weight=ft.FontWeight.BOLD),
                 duracion,
-                ft.Row(
-                    [boton_fecha, fecha_texto],
-                    alignment=ft.MainAxisAlignment.CENTER
-                ),
                 boton_resumen,
                 ft.Divider(),
                 resumen
@@ -151,9 +115,9 @@ def main(page: ft.Page):
             spacing=18,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER
         ),
-        width=520,
+        width=500,
         padding=30,
-        border_radius=12,
+        border_radius=15,
         bgcolor=ft.Colors.WHITE,
         shadow=ft.BoxShadow(
             blur_radius=15,
@@ -166,4 +130,4 @@ def main(page: ft.Page):
 
 
 if __name__ == "__main__":
-    ft.run(main)
+    ft.app(target=main)
